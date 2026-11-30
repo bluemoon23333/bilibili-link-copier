@@ -203,23 +203,23 @@ test('默认配置：8 条线路，第 3 条是「智能最快节点」', () => 
   assert.deepEqual(
     DEFAULT_ENTRIES.map((entry) => entry.value),
     [
+      'https://biliplayer.91vrchat.com/player/?url=',
+      '',
+      '',
       'https://api.xuan25.com/bili-resolve/',
-      '',
-      '',
       'http://ckapi.sevenbrothers.cn/bili/api?id=',
       'https://bil.ouo.chat/player/?url=',
-      'https://biliplayer.91vrchat.com/player/?url=',
       'https://ktv.chiooone.com/player/?url=',
       'https://vrc.akiyuki.cn/?url=',
     ],
   );
   assert.deepEqual(DEFAULT_ENTRIES.map((entry) => entry.note), [
-    '后海线路',
+    '孤线路',
     '复制BV号',
     '智能最快',
+    '后海线路',
     '纯K线路',
     '星流线路',
-    '孤线路',
     '暖夜线路',
     '秋雪线路',
   ]);

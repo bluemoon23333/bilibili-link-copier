@@ -33,7 +33,7 @@
 
 | 条目 | 复制出来 |
 | --- | --- |
-| 第 1 条 `https://api.xuan25.com/bili-resolve/` + 接 BV 号 | `https://api.xuan25.com/bili-resolve/BV1unhJ6JEvE` |
+| 第 1 条 `https://biliplayer.91vrchat.com/player/?url=` + 接 BV 号 | `https://biliplayer.91vrchat.com/player/?url=BV1unhJ6JEvE` |
 | 第 2 条（空前缀）+ 接 BV 号 | `BV1unhJ6JEvE` |
 | 第 3 条「智能最快」 | 测速最快节点的 mp4 直链 |
 

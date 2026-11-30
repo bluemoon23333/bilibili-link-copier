@@ -62,7 +62,7 @@ try {
       .catch((e) => `ERR ${e.message}`);
     check(
       '剪贴板里是第 1 条线路拼出来的链接',
-      typeof clipboard === 'string' && clipboard.startsWith('https://api.xuan25.com/bili-resolve/BV1AM4y1M71p'),
+      typeof clipboard === 'string' && clipboard.startsWith('https://biliplayer.91vrchat.com/player/?url=BV1AM4y1M71p'),
       String(clipboard).slice(0, 90),
     );
   }
@@ -110,7 +110,7 @@ try {
     check('菜单完整落在视口内', inViewport === true);
 
     // 点菜单里的「4. 纯K线路」= 第 4 条（ckapi 前缀 + BV）
-    const EXPECT_MENU_PICK = 'http://ckapi.sevenbrothers.cn/bili/api?id=BV1AM4y1M71p';
+    const EXPECT_MENU_PICK = 'https://api.xuan25.com/bili-resolve/BV1AM4y1M71p';
     let afterMenuPick = '';
     for (let attempt = 0; attempt < 3; attempt += 1) {
       const open = await cdp.eval(`Boolean(document.getElementById('bili-copy-float-menu'))`);

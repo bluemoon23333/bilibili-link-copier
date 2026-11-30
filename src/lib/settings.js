@@ -47,26 +47,53 @@ export const NOTE_MAX_LENGTH = 24;
 
 /** 默认 8 条线路：前两条固定给单击/双击，第 3 条是智能最快，其余进右键菜单。 */
 export const DEFAULT_ENTRIES = [
-  { type: ENTRY_TYPE_BV, value: 'https://api.xuan25.com/bili-resolve/', note: '后海线路' },
+  { type: ENTRY_TYPE_BV, value: 'https://biliplayer.91vrchat.com/player/?url=', note: '孤线路' },
   { type: ENTRY_TYPE_BV, value: '', note: '复制BV号' },
   { type: ENTRY_TYPE_AUTO, value: '', note: AUTO_NOTE },
+  { type: ENTRY_TYPE_BV, value: 'https://api.xuan25.com/bili-resolve/', note: '后海线路' },
   { type: ENTRY_TYPE_BV, value: 'http://ckapi.sevenbrothers.cn/bili/api?id=', note: '纯K线路' },
   { type: ENTRY_TYPE_BV, value: 'https://bil.ouo.chat/player/?url=', note: '星流线路' },
-  { type: ENTRY_TYPE_BV, value: 'https://biliplayer.91vrchat.com/player/?url=', note: '孤线路' },
   { type: ENTRY_TYPE_BV, value: 'https://ktv.chiooone.com/player/?url=', note: '暖夜线路' },
   { type: ENTRY_TYPE_URL, value: 'https://vrc.akiyuki.cn/?url=', note: '秋雪线路' },
 ];
 
-/** 1.4.5 的默认 7 条（不含秋雪线路），用来判断用户是否还在用默认配置。 */
-const PREVIOUS_DEFAULT_ENTRIES = DEFAULT_ENTRIES.slice(0, -1);
+/**
+ * 旧默认顺序（用来判断用户是不是还没改过）：
+ * - 1.4.5：7 条，后海在第 1 条、孤线路在第 6 条；
+ * - 1.4.6：8 条，同上，只是末尾多了秋雪线路。
+ * 命中就整张换成新默认顺序；用户自己调过一条都不会命中。
+ */
+const LEGACY_DEFAULT_ORDERS = [
+  [
+    { type: ENTRY_TYPE_BV, value: 'https://api.xuan25.com/bili-resolve/', note: '后海线路' },
+    { type: ENTRY_TYPE_BV, value: '', note: '复制BV号' },
+    { type: ENTRY_TYPE_AUTO, value: '', note: AUTO_NOTE },
+    { type: ENTRY_TYPE_BV, value: 'http://ckapi.sevenbrothers.cn/bili/api?id=', note: '纯K线路' },
+    { type: ENTRY_TYPE_BV, value: 'https://bil.ouo.chat/player/?url=', note: '星流线路' },
+    { type: ENTRY_TYPE_BV, value: 'https://biliplayer.91vrchat.com/player/?url=', note: '孤线路' },
+    { type: ENTRY_TYPE_BV, value: 'https://ktv.chiooone.com/player/?url=', note: '暖夜线路' },
+  ],
+  [
+    { type: ENTRY_TYPE_BV, value: 'https://api.xuan25.com/bili-resolve/', note: '后海线路' },
+    { type: ENTRY_TYPE_BV, value: '', note: '复制BV号' },
+    { type: ENTRY_TYPE_AUTO, value: '', note: AUTO_NOTE },
+    { type: ENTRY_TYPE_BV, value: 'http://ckapi.sevenbrothers.cn/bili/api?id=', note: '纯K线路' },
+    { type: ENTRY_TYPE_BV, value: 'https://bil.ouo.chat/player/?url=', note: '星流线路' },
+    { type: ENTRY_TYPE_BV, value: 'https://biliplayer.91vrchat.com/player/?url=', note: '孤线路' },
+    { type: ENTRY_TYPE_BV, value: 'https://ktv.chiooone.com/player/?url=', note: '暖夜线路' },
+    { type: ENTRY_TYPE_URL, value: 'https://vrc.akiyuki.cn/?url=', note: '秋雪线路' },
+  ],
+];
 
-/** 两条配置在类型、前缀、备注上都相同。 */
+/** 两条配置在「类型 + 前缀」上完全相同（备注可以改过，不算改动顺序）。 */
 function matchesEntries(a, b) {
   if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
-  return a.every(
-    (item, i) =>
-      item.type === b[i].type && (item.value || '') === (b[i].value || '') && (item.note || '') === (b[i].note || ''),
-  );
+  return a.every((item, i) => item.type === b[i].type && (item.value || '') === (b[i].value || ''));
+}
+
+/** 用 value+type 当键，便于把旧顺序里的备注搬到新顺序上。 */
+function entryKey(entry) {
+  return `${entry.type}|${entry.value || ''}`;
 }
 
 /** 1.3.0 及更早版本的默认配置（只有一条「接链接」），升级时替换成新的 6 条。 */
@@ -247,10 +274,14 @@ export async function loadEntries() {
       let changed = filled.changed;
       list = filled.list;
 
-      // 1.4.5 的默认配置是 7 条，1.4.6 加了「秋雪线路」。
-      // 只有整张表仍然等于旧默认（用户没改过）时才自动补上，避免动别人的自定义配置。
-      if (matchesEntries(list, PREVIOUS_DEFAULT_ENTRIES)) {
-        list = [...list, { ...DEFAULT_ENTRIES[DEFAULT_ENTRIES.length - 1] }];
+      // 老的默认顺序（1.4.5 的 7 条 / 1.4.6 的 8 条）在 1.4.7 调整了排列。
+      // 只有整张表仍然等于旧默认（用户没改过前缀）时才换成新顺序，并保留用户改过的备注。
+      if (LEGACY_DEFAULT_ORDERS.some((order) => matchesEntries(list, order))) {
+        const noteByKey = new Map(list.map((entry) => [entryKey(entry), entry.note]));
+        list = defaultEntries().map((entry) => {
+          const note = noteByKey.get(entryKey(entry));
+          return note === undefined ? entry : { ...entry, note };
+        });
         changed = true;
       }
 

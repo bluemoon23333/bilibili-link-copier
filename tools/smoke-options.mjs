@@ -88,12 +88,12 @@ try {
     '默认线路顺序正确',
     JSON.stringify(snap.entries.map((e) => e.value)) ===
       JSON.stringify([
+        'https://biliplayer.91vrchat.com/player/?url=',
+        '',
+        '',
         'https://api.xuan25.com/bili-resolve/',
-        '',
-        '',
         'http://ckapi.sevenbrothers.cn/bili/api?id=',
         'https://bil.ouo.chat/player/?url=',
-        'https://biliplayer.91vrchat.com/player/?url=',
         'https://ktv.chiooone.com/player/?url=',
         'https://vrc.akiyuki.cn/?url=',
       ]),
@@ -102,7 +102,7 @@ try {
   check(
     '默认备注正确',
     JSON.stringify(snap.entries.map((e) => e.note)) ===
-      JSON.stringify(['后海线路', '复制BV号', '智能最快', '纯K线路', '星流线路', '孤线路', '暖夜线路', '秋雪线路']),
+      JSON.stringify(['孤线路', '复制BV号', '智能最快', '后海线路', '纯K线路', '星流线路', '暖夜线路', '秋雪线路']),
     snap.entries.map((e) => e.note).join(' / '),
   );
   check(
@@ -126,7 +126,7 @@ try {
   check('右键菜单预览：6 条线路（第 3~8 条）', snap.menu.length === 6, snap.menu.map((m) => m.name).join(' / '));
   check('菜单里没有「复制 BV 号」独立项', !snap.menu.some((m) => /^复制 ?BV/.test(m.name)));
   check('菜单首项是智能最快条目', snap.menu[0]?.name?.startsWith('3. 智能最快'), snap.menu[0]?.name);
-  check('菜单第 2 项带备注名', snap.menu[1]?.name?.startsWith('4. 纯K线路'), snap.menu[1]?.name);
+  check('菜单第 2 项带备注名', snap.menu[1]?.name?.startsWith('4. 后海线路'), snap.menu[1]?.name);
   check('测速档位：快速 / 标准 / 深入', snap.depthOptions.join(',') === 'quick,normal,deep', snap.depthOptions.join(','));
   check('测速面板默认测试 BV', snap.speedBv === 'BV1AM4y1M71p', snap.speedBv);
   check('测速面板空态有提示', /还没有测速记录/.test(snap.speedEmptyHint), snap.speedEmptyHint.slice(0, 40));
@@ -182,7 +182,7 @@ try {
   })()`);
   check(
     '「恢复默认」回到 8 条默认线路',
-    afterReset.rows === 8 && afterReset.notes[0] === '后海线路' && afterReset.notes[7] === '秋雪线路',
+    afterReset.rows === 8 && afterReset.notes[0] === '孤线路' && afterReset.notes[3] === '后海线路' && afterReset.notes[7] === '秋雪线路',
     afterReset.notes.join(' / '),
   );
 

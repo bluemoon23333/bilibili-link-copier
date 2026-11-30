@@ -25,7 +25,11 @@ import {
   swapCdnHost,
   describePick,
 } from '../src/lib/auto.js';
-import { DEFAULT_ENTRIES } from '../src/lib/settings.js';
+// 固定两条解析站，避免默认配置顺序调整时把测试弄崩（下标要和下面 speedResult 对得上）
+const ENTRIES = [
+  { type: 'bv', value: 'https://api.xuan25.com/bili-resolve/', note: '后海线路' },
+  { type: 'bv', value: 'https://biliplayer.91vrchat.com/player/?url=', note: '孤线路' },
+];
 
 const BV = 'BV1AM4y1M71p';
 const FAST = 'upos-sz-estgcos.bilivideo.com';
@@ -142,7 +146,7 @@ test('同族最快节点：只解析一次，换 host 验证通过就直接给',
     log,
   );
   const picked = await pickFastest({
-    entries: DEFAULT_ENTRIES,
+    entries: ENTRIES,
     bvid: BV,
     speedResult: speedResultWith([{ index: 0, latencyMs: 300, cdn: [{ host: FAST, mbps: 12.7, ttfbMs: 200, pct: 100 }] }]),
     fetchImpl: doFetch,
@@ -169,7 +173,7 @@ test('最快的换过去验证失败时，自动退第二快', async () => {
     throw new Error(`意外请求：${url}`);
   };
   const picked = await pickFastest({
-    entries: DEFAULT_ENTRIES,
+    entries: ENTRIES,
     bvid: BV,
     speedResult: speedResultWith([
       {
@@ -200,9 +204,9 @@ test('跨族节点：只找上次吐出它的解析站，拿到后验一次', as
     log,
   );
   const picked = await pickFastest({
-    entries: DEFAULT_ENTRIES,
+    entries: ENTRIES,
     bvid: BV,
-    speedResult: speedResultWith([{ index: 5, latencyMs: 1400, cdn: [{ host: AKA, mbps: 6.8, pct: 100 }] }]),
+    speedResult: speedResultWith([{ index: 1, latencyMs: 1400, cdn: [{ host: AKA, mbps: 6.8, pct: 100 }] }]),
     fetchImpl: doFetch,
     clock: () => 0,
   });
@@ -220,10 +224,10 @@ test('跨族节点拿不到时，退到下一条同族节点', async () => {
     throw new Error(`意外请求：${url}`);
   };
   const picked = await pickFastest({
-    entries: DEFAULT_ENTRIES,
+    entries: ENTRIES,
     bvid: BV,
     speedResult: speedResultWith([
-      { index: 5, latencyMs: 100, cdn: [{ host: AKA, mbps: 6.8 }] },
+      { index: 1, latencyMs: 100, cdn: [{ host: AKA, mbps: 6.8 }] },
       { index: 0, latencyMs: 900, cdn: [{ host: FAST, mbps: 12.7 }] },
     ]),
     fetchImpl: doFetch,
@@ -237,7 +241,7 @@ test('跨族节点拿不到时，退到下一条同族节点', async () => {
 test('没有测速数据时：按线路顺序解析一次，不再挑节点', async () => {
   const log = [];
   const doFetch = makeFetch([['https://api.xuan25.com/bili-resolve/', cdnUrl('upos-sz-estgoss.bilivideo.com')]], log);
-  const picked = await pickFastest({ entries: DEFAULT_ENTRIES, bvid: BV, fetchImpl: doFetch, clock: () => 0 });
+  const picked = await pickFastest({ entries: ENTRIES, bvid: BV, fetchImpl: doFetch, clock: () => 0 });
   assert.equal(picked.ok, true);
   assert.equal(picked.via, 'resolver');
   assert.equal(picked.reason, '还没有测速数据，按线路顺序解析');
@@ -248,7 +252,7 @@ test('全部失败：明确报错，不返回半截地址', async () => {
   const doFetch = async () => {
     throw new Error('连不上');
   };
-  const picked = await pickFastest({ entries: DEFAULT_ENTRIES, bvid: BV, fetchImpl: doFetch, clock: () => 0 });
+  const picked = await pickFastest({ entries: ENTRIES, bvid: BV, fetchImpl: doFetch, clock: () => 0 });
   assert.equal(picked.ok, false);
   assert.equal(picked.url, '');
   assert.match(picked.reason, /都没能拿到|都没拿到/);
@@ -258,7 +262,7 @@ test('全部失败：明确报错，不返回半截地址', async () => {
 test('页面没有 BV 号时直接失败，不发请求', async () => {
   let called = 0;
   const picked = await pickFastest({
-    entries: DEFAULT_ENTRIES,
+    entries: ENTRIES,
     bvid: '',
     fetchImpl: async () => {
       called += 1;
@@ -280,7 +284,7 @@ test('超预算后不再发新请求（保证点击后不会无限等待）', as
     throw new Error('超时');
   };
   const picked = await pickFastest({
-    entries: DEFAULT_ENTRIES,
+    entries: ENTRIES,
     bvid: BV,
     speedResult: speedResultWith([{ index: 0, latencyMs: 300, cdn: [{ host: FAST, mbps: 9 }] }]),
     fetchImpl: doFetch,

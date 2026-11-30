@@ -193,10 +193,29 @@ const defaults = await loadEntries();
 assert.equal(defaults.length, 8, '默认应有 8 条线路');
 assert.deepEqual(
   defaults.map((entry) => entry.note),
-  ['后海线路', '复制BV号', '智能最快', '纯K线路', '星流线路', '孤线路', '暖夜线路', '秋雪线路'],
+  ['孤线路', '复制BV号', '智能最快', '后海线路', '纯K线路', '星流线路', '暖夜线路', '秋雪线路'],
   '默认备注应按顺序给出',
 );
 assert.equal(defaults[2].type, 'auto', '第 3 条应是智能最快节点');
+
+// 0.4) 旧默认顺序（1.4.6 的排列）自动升级成新顺序，并保留用户改过的备注
+await saveEntries([
+  { type: 'bv', value: 'https://api.xuan25.com/bili-resolve/', note: '后海线路' },
+  { type: 'bv', value: '', note: '复制BV号' },
+  { type: 'auto', value: '', note: '智能最快' },
+  { type: 'bv', value: 'http://ckapi.sevenbrothers.cn/bili/api?id=', note: '纯K线路' },
+  { type: 'bv', value: 'https://bil.ouo.chat/player/?url=', note: '星流线路' },
+  { type: 'bv', value: 'https://biliplayer.91vrchat.com/player/?url=', note: '弧线路' },
+  { type: 'bv', value: 'https://ktv.chiooone.com/player/?url=', note: '暖夜线路' },
+  { type: 'url', value: 'https://vrc.akiyuki.cn/?url=', note: '秋雪线路' },
+]);
+const migrated = await loadEntries();
+assert.deepEqual(
+  migrated.map((entry) => entry.note),
+  ['弧线路', '复制BV号', '智能最快', '后海线路', '纯K线路', '星流线路', '暖夜线路', '秋雪线路'],
+  '旧默认顺序应升到新顺序，并保留自己改过的备注',
+);
+await saveEntries(DEFAULT_ENTRIES.map((entry) => ({ ...entry })));
 
 // 1) 默认配置下的右键菜单：第 3 条起 + 测速 + 设置，没有固定的「复制 BV 号」
 await rebuildMenus();
@@ -210,17 +229,17 @@ assert.deepEqual(
   menuTitles().slice(0, 6),
   [
     '3. 智能最快 · 自动挑最快节点',
-    '4. 纯K线路 · ckapi.sevenbrothers.cn',
-    '5. 星流线路 · bil.ouo.chat',
-    '6. 孤线路 · biliplayer.91vrchat.com',
+    '4. 后海线路 · api.xuan25.com',
+    '5. 纯K线路 · ckapi.sevenbrothers.cn',
+    '6. 星流线路 · bil.ouo.chat',
     '7. 暖夜线路 · ktv.chiooone.com',
     '8. 秋雪线路 · vrc.akiyuki.cn',
   ],
   '菜单标题应带序号 + 备注 + 主机名，智能条目还要说明它会自动挑节点',
 );
-assert.equal(lastTitle(), `单击：后海线路　双击：复制BV号　右键：更多线路 / 测速`, '图标 tooltip 应说明三条路径');
+assert.equal(lastTitle(), `单击：孤线路　双击：复制BV号　右键：更多线路 / 测速`, '图标 tooltip 应说明三条路径');
 
-// 2) 单击：第 1 条（后海线路，接 BV 号）
+// 2) 单击：第 1 条（孤线路，接链接）
 clipboard = [];
 badgeTexts = [];
 click();
@@ -329,7 +348,7 @@ assert.deepEqual(
   ['prefix:2', 'prefix:3', 'prefix:4', 'prefix:5', 'prefix:6', 'prefix:7', 'separator', 'speed-test', 'open-options'],
   '配置变更后菜单应重建',
 );
-assert.equal(lastTitle(), '单击：后海线路　双击：复制BV号　右键：更多线路 / 测速', 'tooltip 应同步更新');
+assert.equal(lastTitle(), '单击：孤线路　双击：复制BV号　右键：更多线路 / 测速', 'tooltip 应同步更新');
 
 // 14) 「线路测速…」打开设置页的测速面板
 createdTabs = [];
@@ -378,7 +397,7 @@ messageHandler({ action: 'copy-index', index: 3 }, { tab: { id: 7, url: pageUrl 
   responded = response;
 });
 await settle();
-assert.deepEqual(clipboard, ['http://ckapi.sevenbrothers.cn/bili/api?id=' + BV], '应按下标复制对应线路');
+assert.deepEqual(clipboard, ['https://api.xuan25.com/bili-resolve/' + BV], '应按下标复制对应线路（index 3 = 后海线路）');
 assert.deepEqual(responded, { ok: true }, '按序号复制也应回调');
 
 // 19) 页面按钮右键：menu 动作返回第 3 条起的菜单数据
