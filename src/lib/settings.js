@@ -45,7 +45,7 @@ export const MAX_ENTRIES = 20;
 /** 备注长度上限（设置页输入框 maxlength 与之一致）。 */
 export const NOTE_MAX_LENGTH = 24;
 
-/** 默认 7 条线路：前两条固定给单击/双击，第 3 条是智能最快，其余进右键菜单。 */
+/** 默认 8 条线路：前两条固定给单击/双击，第 3 条是智能最快，其余进右键菜单。 */
 export const DEFAULT_ENTRIES = [
   { type: ENTRY_TYPE_BV, value: 'https://api.xuan25.com/bili-resolve/', note: '后海线路' },
   { type: ENTRY_TYPE_BV, value: '', note: '复制BV号' },
@@ -54,7 +54,20 @@ export const DEFAULT_ENTRIES = [
   { type: ENTRY_TYPE_BV, value: 'https://bil.ouo.chat/player/?url=', note: '星流线路' },
   { type: ENTRY_TYPE_BV, value: 'https://biliplayer.91vrchat.com/player/?url=', note: '孤线路' },
   { type: ENTRY_TYPE_BV, value: 'https://ktv.chiooone.com/player/?url=', note: '暖夜线路' },
+  { type: ENTRY_TYPE_URL, value: 'https://vrc.akiyuki.cn/?url=', note: '秋雪线路' },
 ];
+
+/** 1.4.5 的默认 7 条（不含秋雪线路），用来判断用户是否还在用默认配置。 */
+const PREVIOUS_DEFAULT_ENTRIES = DEFAULT_ENTRIES.slice(0, -1);
+
+/** 两条配置在类型、前缀、备注上都相同。 */
+function matchesEntries(a, b) {
+  if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
+  return a.every(
+    (item, i) =>
+      item.type === b[i].type && (item.value || '') === (b[i].value || '') && (item.note || '') === (b[i].note || ''),
+  );
+}
 
 /** 1.3.0 及更早版本的默认配置（只有一条「接链接」），升级时替换成新的 6 条。 */
 const LEGACY_DEFAULT_ENTRIES = [
@@ -231,10 +244,20 @@ export async function loadEntries() {
       }
 
       const filled = backfillNotes(list);
-      // 旧格式（字符串数组 / 缺备注）顺手写回新格式，避免每次都转换。
-      const needsWrite = filled.changed || stored.some((item) => typeof item === 'string');
-      if (needsWrite) await area.set({ [STORAGE_KEY]: filled.list });
-      return filled.list;
+      let changed = filled.changed;
+      list = filled.list;
+
+      // 1.4.5 的默认配置是 7 条，1.4.6 加了「秋雪线路」。
+      // 只有整张表仍然等于旧默认（用户没改过）时才自动补上，避免动别人的自定义配置。
+      if (matchesEntries(list, PREVIOUS_DEFAULT_ENTRIES)) {
+        list = [...list, { ...DEFAULT_ENTRIES[DEFAULT_ENTRIES.length - 1] }];
+        changed = true;
+      }
+
+      // 旧格式（字符串数组 / 缺备注 / 新增默认线路）顺手写回新格式。
+      const needsWrite = changed || stored.some((item) => typeof item === 'string');
+      if (needsWrite) await area.set({ [STORAGE_KEY]: list });
+      return list;
     }
     // 1.1.0 的 linkPrefix 是单条字符串，迁移成列表第 1 项。
     if (data && typeof data[LEGACY_STORAGE_KEY] === 'string') {

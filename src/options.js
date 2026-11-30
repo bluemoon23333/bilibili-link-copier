@@ -335,6 +335,11 @@ function textCell(text, className) {
   return td;
 }
 
+// 说明文本⑤：测速表的表头与悬停提示（下面 columns 里的每一对）。
+// 说明文本⑥：解析站连通性的判定阈值（4 秒内算通，显示绿色对勾）。
+/** 解析站连通性判定阈值：4 秒内回 302 就算通（绿色对勾）。 */
+const CONNECT_OK_MS = 4000;
+
 function connectivityNode(line) {
   const span = document.createElement('span');
   span.className = 'num';
@@ -342,9 +347,10 @@ function connectivityNode(line) {
     span.textContent = '➖';
     span.title = line.reason || '不联网';
   } else if (line.state === 'ok') {
-    const slow = Number.isFinite(line.latencyMs) && line.latencyMs > 2000;
-    span.textContent = slow ? '⚠️' : '✅';
-    span.title = slow ? '能通，但解析站响应偏慢' : '连通正常';
+    // 4 秒内回来就算「通」；超过 4 秒仍然算慢，给个感叹号。
+    const ok = Number.isFinite(line.latencyMs) && line.latencyMs < CONNECT_OK_MS;
+    span.textContent = ok ? '✅' : '⚠️';
+    span.title = ok ? '连通正常（4 秒内响应）' : '能通，但解析站响应偏慢（超过 4 秒）';
   } else if (line.state === 'running' || line.state === 'pending') {
     span.textContent = '⏳';
     span.title = '正在测';
@@ -442,7 +448,7 @@ function renderSpeedLines(lines, { summaryItems = [], notes = [] } = {}) {
     ['节点数', '这条线路一共给出过几个 CDN 节点'],
     ['最快节点', '这条线路里下载最快的节点'],
     ['CDN 延迟', '拿到地址后等第一帧要多久 → 决定起播快不快'],
-    ['评级', '按最快节点的下载速度评的档'],
+    ['CDN 评级', '按最快节点的下载速度评的档'],
   ];
   for (const [title, tip] of columns) {
     const th = document.createElement('th');

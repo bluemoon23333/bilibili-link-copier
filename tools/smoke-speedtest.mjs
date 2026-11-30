@@ -114,7 +114,7 @@ try {
 
   check(
     '表头是通俗说法',
-    shot.heads.join('|') === '线路|连通|解析延迟|节点数|最快节点|CDN 延迟|评级',
+    shot.heads.join('|') === '线路|连通|解析延迟|节点数|最快节点|CDN 延迟|CDN 评级',
     shot.heads.join('|'),
   );
   check(
@@ -124,8 +124,8 @@ try {
   );
   check(
     '空条目（空前缀 + 智能最快）不出现在表里',
-    headRows.length === 5,
-    `${headRows.length} 行（应为 5：7 条减去 2 条不联网的）`,
+    headRows.length === 6,
+    `${headRows.length} 行（应为 6：8 条减去 2 条不联网的）`,
   );
   check('结果已写入 storage.local', Boolean(stored) && Array.isArray(stored.lines), stored ? `${stored.lines.length} 条` : 'null');
 

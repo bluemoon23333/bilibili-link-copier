@@ -96,7 +96,7 @@ try {
       () => cdp.eval(`document.querySelectorAll('#bili-copy-float-menu .bcf-menu-item').length`),
       { timeout: 8000, interval: 150, what: '右键菜单出现' },
     ).catch(() => 0);
-    check('右键弹出 5 条线路 + 测速 + 设置', menuShown === 7, String(menuShown));
+    check('右键弹出 6 条线路 + 测速 + 设置', menuShown === 8, String(menuShown));
 
     const firstItem = await cdp.eval(`(() => { const n = document.querySelector('#bili-copy-float-menu .bcf-menu-item'); return n ? n.textContent : ''; })()`);
     check('菜单第一条是「3. 智能最快」', /^3\. 智能最快/.test(firstItem), firstItem);

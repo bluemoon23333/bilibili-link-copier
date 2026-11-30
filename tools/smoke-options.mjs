@@ -77,11 +77,11 @@ try {
   })()`);
 
   check('页面标题', /BV|线路|复制/.test(snap.title), snap.title);
-  check('默认 7 条线路', snap.rows === 7, `实际 ${snap.rows} 条`);
+  check('默认 8 条线路', snap.rows === 8, `实际 ${snap.rows} 条`);
   check(
-    '默认类型：第 3 条是智能最快，其余接 BV 号',
+    '默认类型：第 3 条是智能最快，其余接 BV 号 / 链接',
     JSON.stringify(snap.entries.map((e) => e.type)) ===
-      JSON.stringify(['bv', 'bv', 'auto', 'bv', 'bv', 'bv', 'bv']),
+      JSON.stringify(['bv', 'bv', 'auto', 'bv', 'bv', 'bv', 'bv', 'url']),
     snap.entries.map((e) => e.type).join(','),
   );
   check(
@@ -95,13 +95,14 @@ try {
         'https://bil.ouo.chat/player/?url=',
         'https://biliplayer.91vrchat.com/player/?url=',
         'https://ktv.chiooone.com/player/?url=',
+        'https://vrc.akiyuki.cn/?url=',
       ]),
     snap.entries.map((e) => e.value.replace(/^https?:\/\//, '') || '(空)').join(' | '),
   );
   check(
     '默认备注正确',
     JSON.stringify(snap.entries.map((e) => e.note)) ===
-      JSON.stringify(['后海线路', '复制BV号', '智能最快', '纯K线路', '星流线路', '孤线路', '暖夜线路']),
+      JSON.stringify(['后海线路', '复制BV号', '智能最快', '纯K线路', '星流线路', '孤线路', '暖夜线路', '秋雪线路']),
     snap.entries.map((e) => e.note).join(' / '),
   );
   check(
@@ -122,7 +123,7 @@ try {
   );
   check('单击预览 = 第 1 条线路', /xuan25|BV1fMYi6EEaP/.test(snap.single), snap.single.slice(0, 62));
   check('双击预览 = 裸 BV 号', snap.double === 'BV1fMYi6EEaP', snap.double);
-  check('右键菜单预览：5 条线路（第 3~7 条）', snap.menu.length === 5, snap.menu.map((m) => m.name).join(' / '));
+  check('右键菜单预览：6 条线路（第 3~8 条）', snap.menu.length === 6, snap.menu.map((m) => m.name).join(' / '));
   check('菜单里没有「复制 BV 号」独立项', !snap.menu.some((m) => /^复制 ?BV/.test(m.name)));
   check('菜单首项是智能最快条目', snap.menu[0]?.name?.startsWith('3. 智能最快'), snap.menu[0]?.name);
   check('菜单第 2 项带备注名', snap.menu[1]?.name?.startsWith('4. 纯K线路'), snap.menu[1]?.name);
@@ -169,7 +170,7 @@ try {
   })()`);
   check(
     '点「添加」多一行且是菜单项',
-    afterAdd.rows === 8 && afterAdd.lastRole === '菜单',
+    afterAdd.rows === 9 && afterAdd.lastRole === '菜单',
     `${afterAdd.rows} 行 / ${afterAdd.lastRole} / ${afterAdd.lastType}`,
   );
 
@@ -180,8 +181,8 @@ try {
     return { rows: notes.length, notes };
   })()`);
   check(
-    '「恢复默认」回到 7 条默认线路',
-    afterReset.rows === 7 && afterReset.notes[0] === '后海线路' && afterReset.notes[6] === '暖夜线路',
+    '「恢复默认」回到 8 条默认线路',
+    afterReset.rows === 8 && afterReset.notes[0] === '后海线路' && afterReset.notes[7] === '秋雪线路',
     afterReset.notes.join(' / '),
   );
 

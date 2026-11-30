@@ -190,10 +190,10 @@ assert.deepEqual(
 // 0.3) 默认配置：7 条线路，第 3 条是「智能最快节点」
 store.clear();
 const defaults = await loadEntries();
-assert.equal(defaults.length, 7, '默认应有 7 条线路');
+assert.equal(defaults.length, 8, '默认应有 8 条线路');
 assert.deepEqual(
   defaults.map((entry) => entry.note),
-  ['后海线路', '复制BV号', '智能最快', '纯K线路', '星流线路', '孤线路', '暖夜线路'],
+  ['后海线路', '复制BV号', '智能最快', '纯K线路', '星流线路', '孤线路', '暖夜线路', '秋雪线路'],
   '默认备注应按顺序给出',
 );
 assert.equal(defaults[2].type, 'auto', '第 3 条应是智能最快节点');
@@ -202,18 +202,19 @@ assert.equal(defaults[2].type, 'auto', '第 3 条应是智能最快节点');
 await rebuildMenus();
 assert.deepEqual(
   menuIds(),
-  ['prefix:2', 'prefix:3', 'prefix:4', 'prefix:5', 'prefix:6', 'separator', 'speed-test', 'open-options'],
+  ['prefix:2', 'prefix:3', 'prefix:4', 'prefix:5', 'prefix:6', 'prefix:7', 'separator', 'speed-test', 'open-options'],
   '菜单应从第 3 条起，并包含测速与设置',
 );
 assert.equal(menuIds().includes('copy-bv'), false, '不应再有固定的「复制 BV 号」菜单项');
 assert.deepEqual(
-  menuTitles().slice(0, 5),
+  menuTitles().slice(0, 6),
   [
     '3. 智能最快 · 自动挑最快节点',
     '4. 纯K线路 · ckapi.sevenbrothers.cn',
     '5. 星流线路 · bil.ouo.chat',
     '6. 孤线路 · biliplayer.91vrchat.com',
     '7. 暖夜线路 · ktv.chiooone.com',
+    '8. 秋雪线路 · vrc.akiyuki.cn',
   ],
   '菜单标题应带序号 + 备注 + 主机名，智能条目还要说明它会自动挑节点',
 );
@@ -325,7 +326,7 @@ await notifyStorageChange();
 await wait(120);
 assert.deepEqual(
   menuIds(),
-  ['prefix:2', 'prefix:3', 'prefix:4', 'prefix:5', 'prefix:6', 'separator', 'speed-test', 'open-options'],
+  ['prefix:2', 'prefix:3', 'prefix:4', 'prefix:5', 'prefix:6', 'prefix:7', 'separator', 'speed-test', 'open-options'],
   '配置变更后菜单应重建',
 );
 assert.equal(lastTitle(), '单击：后海线路　双击：复制BV号　右键：更多线路 / 测速', 'tooltip 应同步更新');
@@ -390,7 +391,7 @@ assert.equal(menuPayload.ok, true, '菜单数据应返回成功');
 assert.equal(menuPayload.items.length, DEFAULT_ENTRIES.length - 2, '菜单应只含第 3 条起的线路');
 assert.equal(menuPayload.items[0].index, 2, '菜单第一条的下标是 2');
 assert.equal(menuPayload.items[0].title, '3. 智能最快 · 自动挑最快节点', '菜单标题带序号与备注');
-assert.deepEqual(menuPayload.items.map((item) => item.index), [2, 3, 4, 5, 6], '菜单下标连续');
+assert.deepEqual(menuPayload.items.map((item) => item.index), [2, 3, 4, 5, 6, 7], '菜单下标连续');
 
 // 20) 页面菜单里的「设置 / 测速」：open-options 带锚点
 createdTabs = [];

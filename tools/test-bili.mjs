@@ -193,12 +193,12 @@ test('右键菜单条目名：带序号、去掉协议、区分类型、过长�
   assert.equal(long.endsWith('…'), true);
 });
 
-test('默认配置：7 条线路，第 3 条是「智能最快节点」', () => {
-  assert.equal(DEFAULT_ENTRIES.length, 7);
+test('默认配置：8 条线路，第 3 条是「智能最快节点」', () => {
+  assert.equal(DEFAULT_ENTRIES.length, 8);
   assert.deepEqual(
     DEFAULT_ENTRIES.map((entry) => entry.type),
-    ['bv', 'bv', 'auto', 'bv', 'bv', 'bv', 'bv'],
-    '第 3 条是智能条目，其余都是「接 BV 号」',
+    ['bv', 'bv', 'auto', 'bv', 'bv', 'bv', 'bv', 'url'],
+    '第 3 条是智能条目，最后一条是接链接的秋雪线路',
   );
   assert.deepEqual(
     DEFAULT_ENTRIES.map((entry) => entry.value),
@@ -210,6 +210,7 @@ test('默认配置：7 条线路，第 3 条是「智能最快节点」', () => 
       'https://bil.ouo.chat/player/?url=',
       'https://biliplayer.91vrchat.com/player/?url=',
       'https://ktv.chiooone.com/player/?url=',
+      'https://vrc.akiyuki.cn/?url=',
     ],
   );
   assert.deepEqual(DEFAULT_ENTRIES.map((entry) => entry.note), [
@@ -220,6 +221,7 @@ test('默认配置：7 条线路，第 3 条是「智能最快节点」', () => 
     '星流线路',
     '孤线路',
     '暖夜线路',
+    '秋雪线路',
   ]);
 });
 
